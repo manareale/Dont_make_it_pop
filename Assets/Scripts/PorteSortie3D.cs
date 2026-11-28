@@ -66,6 +66,9 @@ public class PorteSortie3D : MonoBehaviour
     // au démarrage du script.
     private void Start()
     {
+        // Zone de victoire derriere la porte (ajoutee automatiquement).
+        if (!GetComponent<SortieVictoire>()) gameObject.AddComponent<SortieVictoire>();
+
         // Vérifier qu'un battant a été associé.
         //
         // Si aucun battant n'existe,
@@ -80,6 +83,11 @@ public class PorteSortie3D : MonoBehaviour
         //
         // localPosition représente la position
         // par rapport à son objet parent.
+        // Le battant bloque le passage tant que la porte est fermee
+        // (son collider etait en "Is Trigger" : on passait a travers).
+        // Quand la porte s'ouvre, il monte et libere le passage.
+        foreach (Collider c in battant.GetComponents<Collider>()) c.isTrigger = false;
+
         positionFermee = battant.localPosition;
 
         // Calculer la position d'ouverture.
@@ -149,6 +157,10 @@ public class PorteSortie3D : MonoBehaviour
     // Elle peut être appelée par :
     // - GestionnaireJeu3D
     // - Interrupteur3D
+    // Lecture seule, pour SortieVictoire.
+    public bool EstOuverte => ouverte;
+    public Transform Battant => battant;
+
     public void Ouvrir()
     {
         // Indiquer que la porte doit s'ouvrir.

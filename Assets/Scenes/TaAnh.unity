@@ -11548,8 +11548,15 @@ MonoBehaviour:
   creerLampeJoueur: 1
   couleurLampe: {r: 1, g: 0.82, b: 0.55, a: 1}
   porteeLampe: 9
-  intensiteLampe: 2.5
+  intensiteLampe: 1.5
   positionLampe: {x: 0, y: 2, z: 0}
+  afficherCiel: 1
+  ciel: {fileID: 2100000, guid: 81f714daf7144784b8a2f42f1cd30927, type: 2}
+  brumeSurHorizon: 1
+  brumeTotaleSous: 0
+  cielNetAuDessus: 0.4
+  lampeSurCamera: 1
+  decalageLampeCamera: {x: 0, y: 0.6, z: 0}
 --- !u!4 &1029080692
 Transform:
   m_ObjectHideFlags: 0
@@ -14783,7 +14790,6 @@ GameObject:
   - component: {fileID: 1434136400}
   - component: {fileID: 1434136399}
   - component: {fileID: 1434136398}
-  - component: {fileID: 1434136401}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -14865,18 +14871,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1434136401
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1434136397}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7939d3bfab8bb4d29aae090d1b3ccb8c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CameraSuiveuse3D
 --- !u!1 &1465905619
 GameObject:
   m_ObjectHideFlags: 0
@@ -17664,7 +17658,6 @@ GameObject:
   - component: {fileID: 1767915890}
   - component: {fileID: 1767915889}
   - component: {fileID: 1767915893}
-  - component: {fileID: 1767915894}
   m_Layer: 0
   m_Name: Robot_Explorateur
   m_TagString: Player
@@ -17807,18 +17800,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ControleurRobot3D
   vitesse: 10
   vitesseRotation: 10
---- !u!114 &1767915894
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1767915887}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: de97085ba2311f04b94b95eeb4a71ffe, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ControleurPremierePersonne3D
 --- !u!1 &1771773887
 GameObject:
   m_ObjectHideFlags: 0

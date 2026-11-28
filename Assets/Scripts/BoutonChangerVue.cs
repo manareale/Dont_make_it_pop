@@ -5,8 +5,10 @@ using UnityEngine.UI;
 // Bouton a l'ecran (en haut a droite) pour passer de la 1re a la 3e personne.
 //
 // Il est ajoute automatiquement par ControleurJoueuse (option "Afficher Bouton Vue").
-// Pendant le jeu la souris est capturee : appuyez sur Echap pour la liberer,
-// puis cliquez sur le bouton. La touche V fait la meme chose.
+// - Avec le menu de Manzo (GameManagerM) : le bouton n'apparait que dans le menu PAUSE
+//   (Echap), et la souris reste libre pour cliquer sur "Continuer".
+// - Sans GameManagerM : le bouton est toujours visible (Echap libere la souris).
+// La touche V change aussi la vue pendant le jeu.
 public class BoutonChangerVue : MonoBehaviour
 {
     [Tooltip("Vide = le ControleurJoueuse de l'objet avec le tag Player.")]
@@ -46,13 +48,22 @@ public class BoutonChangerVue : MonoBehaviour
         if (racine) Destroy(racine);
     }
 
-    private void OnEnable() { if (racine) racine.SetActive(true); }
     private void OnDisable() { if (racine) racine.SetActive(false); }
+
+    private void Update()
+    {
+        if (!racine) return;
+        // Avec le menu : visible seulement en pause. Sans menu : toujours visible.
+        bool visible = GameManagerM.Instance == null || GameManagerM.Instance.EnPause;
+        if (racine.activeSelf != visible) racine.SetActive(visible);
+    }
 
     private void Cliquer()
     {
         joueuse.ChangerVue();
-        joueuse.ReprendreSouris(); // retour au jeu tout de suite
+        // Sans menu de pause : retour au jeu tout de suite.
+        // Avec le menu : on reste en pause, la souris doit pouvoir cliquer "Continuer".
+        if (GameManagerM.Instance == null) joueuse.ReprendreSouris();
     }
 
     private void MettreAJourTexte(bool premierePersonne)

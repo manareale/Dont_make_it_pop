@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class GameManagerM : MonoBehaviour
@@ -27,11 +28,29 @@ public class GameManagerM : MonoBehaviour
     private enum Etat { Demarrage, Jeu, Pause, Fin }
     private Etat etat;
 
-    private Vector3 positionDepart;
-    private Quaternion rotationDepart;
+    // Accès depuis les autres scripts (barre de vie, bouton de vue, sortie...).
+    public static GameManagerM Instance { get; private set; }
+    public bool EnJeu => etat == Etat.Jeu;
+    public bool EnPause => etat == Etat.Pause;
+
+    // Vrai pendant la partie, ou s'il n'y a pas de GameManagerM dans la scène.
+    public static bool JeuActif => Instance == null || Instance.EnJeu;
+
+    // Après "Recommencer", la scène est rechargée et le jeu reprend sans le menu de départ.
+    private static bool sauterDemarrage;
+
 
     private void Awake()
     {
+        Instance = this;
+
+        // Si les champs Joueur sont vides : trouver la joueuse automatiquement.
+        if (!controleurJoueuse) controleurJoueuse = FindFirstObjectByType<ControleurJoueuse>();
+        if (!corpsJoueuse && controleurJoueuse) corpsJoueuse = controleurJoueuse.GetComponent<Rigidbody>();
+
+        // Le bouton Rejouer était relié au même bouton que Recommencer : éviter le double appel.
+        if (boutonRejouer == boutonRecommencer) boutonRejouer = null;
+
         if (boutonJouer) boutonJouer.onClick.AddListener(Jouer);
         if (boutonControles) boutonControles.onClick.AddListener(OuvrirControles);
         if (boutonRetourControles) boutonRetourControles.onClick.AddListener(FermerControles);
@@ -40,21 +59,29 @@ public class GameManagerM : MonoBehaviour
         if (boutonQuitter) boutonQuitter.onClick.AddListener(Quitter);
         if (boutonRejouer) boutonRejouer.onClick.AddListener(Recommencer);
 
-        if (corpsJoueuse)
-        {
-            positionDepart = corpsJoueuse.position;
-            rotationDepart = corpsJoueuse.rotation;
-        }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     private void Start()
     {
-        AfficherDemarrage();
+        if (sauterDemarrage)
+        {
+            sauterDemarrage = false;
+            DemarrerJeu();
+        }
+        else AfficherDemarrage();
     }
 
     private void Update()
     {
         if (!Input.GetKeyDown(KeyCode.Escape)) return;
+
+        // Pas de pause pendant l'écran de mort.
+        if (corpsJoueuse && corpsJoueuse.TryGetComponent(out SanteJoueuse sante) && sante.EstMorte) return;
 
         if (etat == Etat.Jeu) Pause();
         else if (etat == Etat.Pause) Continuer();
@@ -111,20 +138,21 @@ public class GameManagerM : MonoBehaviour
         if (panneauControles) panneauControles.SetActive(false);
     }
 
-    // Remet la joueuse au départ SANS recharger la scène.
+    // Recharge la scène : batteries, porte, clown, poupées et vies reviennent à zéro.
+    // Le menu de départ est sauté, la partie recommence directement.
     public void Recommencer()
     {
-        if (corpsJoueuse)
-        {
-            corpsJoueuse.linearVelocity = Vector3.zero;   // Unity 6 (sinon .velocity)
-            corpsJoueuse.angularVelocity = Vector3.zero;
-            corpsJoueuse.position = positionDepart;
-            corpsJoueuse.rotation = rotationDepart;
-            corpsJoueuse.transform.SetPositionAndRotation(positionDepart, rotationDepart);
-        }
-
-        // Ici, plus tard : remettre les batteries, la porte, etc.
-        DemarrerJeu();
+        sauterDemarrage = true;
+        Time.timeScale = 1f;
+        Scene scene = SceneManager.GetActiveScene();
+#if UNITY_EDITOR
+        // Dans l'éditeur : marche même si la scène n'est pas dans File > Build Profiles.
+        UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+            scene.path, new LoadSceneParameters(LoadSceneMode.Single));
+#else
+        // Dans le jeu compilé : la scène doit être dans la liste des scènes du build.
+        SceneManager.LoadScene(scene.buildIndex);
+#endif
     }
 
     public void Quitter()

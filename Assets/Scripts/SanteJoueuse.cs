@@ -64,6 +64,8 @@ public class SanteJoueuse : MonoBehaviour
 
     private void Update()
     {
+        // Coeurs caches sur les menus (depart, pause, fin) de GameManagerM.
+        ui?.Afficher(GameManagerM.JeuActif || EstMorte);
         ui?.MettreAJour(Vies, EstInvincible && !EstMorte);
     }
 
@@ -204,6 +206,11 @@ public class SanteJoueuse : MonoBehaviour
         public void Detruire()
         {
             if (racine) Object.Destroy(racine);
+        }
+
+        public void Afficher(bool oui)
+        {
+            if (racine && racine.activeSelf != oui) racine.SetActive(oui);
         }
 
         public void PerdreCoeur(int viesRestantes)

@@ -194,7 +194,13 @@ public class ControleurJoueuse : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!cameraJoueur || Bloquee) return;
+        if (Bloquee) return;
+        PlacerCamera();
+    }
+
+    private void PlacerCamera()
+    {
+        if (!cameraJoueur) return;
 
         Quaternion rot = Quaternion.Euler(tangage, lacet, 0f);
 
@@ -228,8 +234,10 @@ public class ControleurJoueuse : MonoBehaviour
     public void DefinirVue(bool enPremierePersonne)
     {
         premierePersonne = enPremierePersonne;
-        distanceActuelle = 0.5f; // en 3e personne, la caméra recule depuis la tête
+        distanceActuelle = distanceCamera; // se colle tout de suite au mur s'il y en a un
         AppliquerVue();
+        // Placer la caméra tout de suite (utile en pause, quand ce script est désactivé).
+        if (!Bloquee) PlacerCamera();
         VueChangee?.Invoke(premierePersonne);
     }
 
