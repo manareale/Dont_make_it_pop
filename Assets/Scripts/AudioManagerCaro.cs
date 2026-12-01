@@ -1,8 +1,13 @@
 using UnityEngine;
 
-public class AudioManager : MonoBehaviour
+// Musique du jeu et effets sonores (Caro).
+// Le nom de la classe doit etre le meme que celui du fichier : AudioManagerCaro.
+// Ne pas confondre avec AudioManager (musique du menu, Manzo).
+public class AudioManagerCaro : MonoBehaviour
 {
-    public static AudioManager Instance;
+    // null s'il n'y a pas d'AudioManagerCaro dans la scene :
+    // appelez-le avec  AudioManagerCaro.Instance?.JouerDegat();
+    public static AudioManagerCaro Instance { get; private set; }
     [SerializeField] private AudioSource sourceMusique;
     [SerializeField] private AudioSource sourceEffets;
 
@@ -15,6 +20,11 @@ public class AudioManager : MonoBehaviour
     void Awake()
     {
         Instance = this;
+    }
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     //void Start()
@@ -34,31 +44,32 @@ public class AudioManager : MonoBehaviour
 
     public void JouerCollectable()
     {
-        sourceEffets.PlayOneShot(sonCollectable);
+        if (sourceEffets && sonCollectable) sourceEffets.PlayOneShot(sonCollectable);
     }
 
     public void JouerDegat()
     {
-        sourceEffets.PlayOneShot(sonDegat);
+        if (sourceEffets && sonDegat) sourceEffets.PlayOneShot(sonDegat);
     }
 
     public void JouerGameOver()
     {
-        sourceEffets.PlayOneShot(sonGameOver);
+        if (sourceEffets && sonGameOver) sourceEffets.PlayOneShot(sonGameOver);
     }
 
     public void PauseMusique()
     {
-        sourceMusique.Pause();
+        if (sourceMusique) sourceMusique.Pause();
     }
 
     public void ReprendreMusique()
     {
-        sourceMusique.UnPause();
+        if (sourceMusique) sourceMusique.UnPause();
     }
 
     private void JouerMusique(AudioClip clip, bool boucle)
     {
+        if (!sourceMusique || !clip) return;
         sourceMusique.Stop();
         sourceMusique.clip = clip;
         sourceMusique.loop = boucle;

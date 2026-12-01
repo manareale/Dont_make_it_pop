@@ -97,8 +97,8 @@ public class SanteJoueuse : MonoBehaviour
         Vies = Mathf.Max(0, Vies - vies);
         finInvincibilite = Time.time + invincibiliteApresCoup;
 
-        if (Vies > 0) AudioManager.Instance.JouerDegat();
-        else AudioManager.Instance.JouerGameOver();
+        if (Vies > 0) AudioManagerCaro.Instance?.JouerDegat();
+        else AudioManagerCaro.Instance?.JouerGameOver();
 
         if (afficherIndicateurDegats)
         {
@@ -115,7 +115,7 @@ public class SanteJoueuse : MonoBehaviour
     private IEnumerator Mourir()
     {
         EstMorte = true;
-        AudioManager.Instance.PauseMusique();
+        AudioManagerCaro.Instance?.PauseMusique();
         quandMort?.Invoke();
 
         // Bloquer les controles pendant l'ecran de mort.
@@ -139,7 +139,7 @@ public class SanteJoueuse : MonoBehaviour
         EstMorte = false;
         finInvincibilite = Time.time + 2f; // le temps de reprendre ses esprits
         if (controleur && controleurActif) controleur.enabled = true;
-        AudioManager.Instance.ReprendreMusique();
+        AudioManagerCaro.Instance?.ReprendreMusique();
         quandReapparition?.Invoke();
 
         if (ui != null) yield return ui.FonduNoir(false, 0.8f, messageMort);

@@ -70,7 +70,7 @@ public class BatterieCollectable : MonoBehaviour
         // et l'interface utilisateur.
         gestionnaire.AjouterBatterie();
 
-        AudioManager.Instance.JouerCollectable();
+        AudioManagerCaro.Instance?.JouerCollectable();
 
         // Détruire l'objet batterie dans la scène.
         // La batterie disparaît après sa collecte.
