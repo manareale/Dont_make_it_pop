@@ -9630,15 +9630,32 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 848938050}
-  - component: {fileID: 848938047}
+  - component: {fileID: 848938051}
   m_Layer: 0
-  m_Name: AudioManager
+  m_Name: AudioManagerCaro
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &848938047
+--- !u!4 &848938050
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 848938046}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 7.75, y: 5.425, z: 7.75}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1240928781}
+  - {fileID: 1720631751}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &848938051
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -9657,23 +9674,6 @@ MonoBehaviour:
   sonCollectable: {fileID: 8300000, guid: 4f274bcd0fabf6f40a920a3704093791, type: 3}
   sonDegat: {fileID: 8300000, guid: baa7e89fe204cef4380563058e9b37e6, type: 3}
   sonGameOver: {fileID: 8300000, guid: a07aed190b1be21498ad19990fed8b34, type: 3}
---- !u!4 &848938050
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 848938046}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7.75, y: 5.425, z: 7.75}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1240928781}
-  - {fileID: 1720631751}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &853866224
 GameObject:
   m_ObjectHideFlags: 0
