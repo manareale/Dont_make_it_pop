@@ -1783,7 +1783,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
-  m_Volume: 1
+  m_Volume: 0.8
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -8951,7 +8951,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
-  m_Volume: 1
+  m_Volume: 0.431
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -12224,6 +12224,14 @@ MonoBehaviour:
   sonCollectable: {fileID: 8300000, guid: 4f274bcd0fabf6f40a920a3704093791, type: 3}
   sonDegat: {fileID: 8300000, guid: baa7e89fe204cef4380563058e9b37e6, type: 3}
   sonGameOver: {fileID: 8300000, guid: a07aed190b1be21498ad19990fed8b34, type: 3}
+  volumeGeneral: 1
+  volumeMusique: 0.431
+  volumeEffets: 0.8
+  volumeMusiqueJeu: 1
+  volumeMusiqueFin: 1
+  volumeCollectable: 1
+  volumeDegat: 1
+  volumeGameOver: 1
 --- !u!4 &1120737778
 Transform:
   m_ObjectHideFlags: 0
