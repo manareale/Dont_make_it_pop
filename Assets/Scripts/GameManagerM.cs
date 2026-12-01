@@ -72,6 +72,7 @@ public class GameManagerM : MonoBehaviour
         {
             sauterDemarrage = false;
             DemarrerJeu();
+            AudioManager.Instance.JouerMusiqueJeu();
         }
         else AfficherDemarrage();
     }
@@ -112,6 +113,7 @@ public class GameManagerM : MonoBehaviour
         etat = Etat.Pause;
         MontrerSeulement(panneauPause);
         Figer(true);
+        //AudioManager.Instance.PauseMusique();
     }
 
     // À appeler quand le joueur gagne :
@@ -121,12 +123,22 @@ public class GameManagerM : MonoBehaviour
         etat = Etat.Fin;
         MontrerSeulement(panneauFin);
         Figer(true);
+        AudioManager.Instance.JouerMusiqueFin();
     }
 
     // ---------- Boutons ----------
 
-    public void Jouer() => DemarrerJeu();
-    public void Continuer() => DemarrerJeu();
+    public void Jouer()
+    {
+        DemarrerJeu();
+        AudioManager.Instance.JouerMusiqueJeu();
+    }
+
+    public void Continuer()
+    {
+        DemarrerJeu();
+        //AudioManager.Instance.ReprendreMusique();
+    }
 
     public void OuvrirControles()
     {
