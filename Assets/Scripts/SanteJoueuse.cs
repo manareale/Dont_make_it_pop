@@ -70,6 +70,10 @@ public class SanteJoueuse : MonoBehaviour
 
     private void Update()
     {
+        // Game Over : R ou Entree recommencent aussi (si le clic ne passe pas).
+        if (gameOverAffiche && (Input.GetKeyDown(KeyCode.R) || Input.GetKeyDown(KeyCode.Return)))
+            Recommencer();
+
         // Coeurs caches sur les menus (depart, pause, fin) de GameManagerM.
         ui?.Afficher(GameManagerM.JeuActif || EstMorte);
         ui?.MettreAJour(Vies, EstInvincible && !EstMorte);
@@ -107,10 +111,13 @@ public class SanteJoueuse : MonoBehaviour
     // (via GameManagerM si present, pour sauter le menu de depart).
     public void Recommencer()
     {
-        Time.timeScale = 1f;
-        if (GameManagerM.Instance != null) GameManagerM.Instance.Recommencer();
-        else UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+        if (rechargementDemande) return; // eviter un double clic
+        rechargementDemande = true;
+        GameManagerM.RechargerNiveau();
     }
+
+    private bool gameOverAffiche;
+    private bool rechargementDemande;
 
     // ------------------------------------------------------------------
     private bool AppliquerDegats(int vies, Vector3 source, bool avecSource)
@@ -151,9 +158,18 @@ public class SanteJoueuse : MonoBehaviour
         if (panneauDefaite != null)
         {
             panneauDefaite.SetActive(true);
+            gameOverAffiche = true;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             Time.timeScale = 0f;
+
+            // Les boutons ont besoin d'un EventSystem pour recevoir le clic.
+            if (UnityEngine.EventSystems.EventSystem.current == null &&
+                FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
+            {
+                new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem),
+                    typeof(UnityEngine.EventSystems.StandaloneInputModule));
+            }
             yield break;
         }
 

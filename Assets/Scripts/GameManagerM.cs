@@ -154,9 +154,17 @@ public class GameManagerM : MonoBehaviour
     // Le menu de départ est sauté, la partie recommence directement.
     public void Recommencer()
     {
+        RechargerNiveau();
+    }
+
+    // Statique : marche meme si GameManagerM.Instance n'est pas (encore) trouve,
+    // par exemple depuis le bouton Recommencer du Game Over.
+    public static void RechargerNiveau()
+    {
         sauterDemarrage = true;
         Time.timeScale = 1f;
         Scene scene = SceneManager.GetActiveScene();
+        Debug.Log("[Partie] Recommencer : rechargement de " + scene.name);
 #if UNITY_EDITOR
         // Dans l'éditeur : marche même si la scène n'est pas dans File > Build Profiles.
         UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(

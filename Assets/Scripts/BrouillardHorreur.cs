@@ -31,6 +31,7 @@ public class BrouillardHorreur : MonoBehaviour
     [SerializeField] private Vector3 decalageLampeCamera = new Vector3(0f, 0.3f, 0f);
 
     private Light lampeJoueur;
+    private bool initialise;
     private Material cielDeLaScene;
 
     private void Awake() {
@@ -60,6 +61,7 @@ public class BrouillardHorreur : MonoBehaviour
         }
         CreerLampe();
         Appliquer();
+        initialise = true;
     }
     private void LateUpdate() {
         MettreAJourDistancesBrouillard();
@@ -69,7 +71,9 @@ public class BrouillardHorreur : MonoBehaviour
         distanceNette = Mathf.Max(0f, distanceNette);
         epaisseurBrume = Mathf.Max(0.1f, epaisseurBrume);
 
-        if (Application.isPlaying) {
+        // Seulement apres Awake : quand Unity recharge la scene pendant le jeu (Recommencer),
+        // OnValidate est appele AVANT Awake, et toucher aux Transforms donne une erreur.
+        if (Application.isPlaying && initialise) {
             Appliquer();
         }
     }
