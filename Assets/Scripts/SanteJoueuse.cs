@@ -27,6 +27,11 @@ public class SanteJoueuse : MonoBehaviour
     [SerializeField] private string messageMort = "VOUS ÊTES MORT :(";
     [SerializeField, Min(0f)] private float dureeEcranMort = 2f;
 
+    [Header("Game Over (optionnel)")]
+    [Tooltip("Panneau de defaite (ex. PanneauDefaite d'Alben). Si rempli : a 0 vie, la partie s'arrete " +
+             "et ce panneau s'affiche (bouton Recommencer). Vide = reapparition avec toutes les vies.")]
+    [SerializeField] private GameObject panneauDefaite;
+
     [Header("Interface")]
     [SerializeField] private bool afficherCoeurs = true;
     [SerializeField] private bool afficherIndicateurDegats = true;
@@ -50,6 +55,7 @@ public class SanteJoueuse : MonoBehaviour
 
     private void Awake()
     {
+        if (panneauDefaite != null) panneauDefaite.SetActive(false);
         Vies = viesMax;
         corps = GetComponent<Rigidbody>();
         positionDepart = transform.position;
@@ -85,8 +91,25 @@ public class SanteJoueuse : MonoBehaviour
 
     public void Soigner(int vies = 1)
     {
-        if (EstMorte || vies <= 0) return;
+        RecupererVie(vies);
+    }
+
+    // Pour les Health Packs : rend des vies. Renvoie false si rien n'a ete rendu
+    // (deja toutes les vies, ou morte) : la trousse reste alors par terre.
+    public bool RecupererVie(int vies = 1)
+    {
+        if (EstMorte || vies <= 0 || Vies >= viesMax) return false;
         Vies = Mathf.Min(viesMax, Vies + vies);
+        return true;
+    }
+
+    // Bouton "Recommencer" du panneau de defaite : relance le niveau
+    // (via GameManagerM si present, pour sauter le menu de depart).
+    public void Recommencer()
+    {
+        Time.timeScale = 1f;
+        if (GameManagerM.Instance != null) GameManagerM.Instance.Recommencer();
+        else UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
     }
 
     // ------------------------------------------------------------------
@@ -123,6 +146,16 @@ public class SanteJoueuse : MonoBehaviour
         bool controleurActif = controleur && controleur.enabled;
         if (controleur) controleur.enabled = false;
         Immobiliser();
+
+        // Game Over : panneau de defaite, la partie s'arrete (EstMorte reste vrai).
+        if (panneauDefaite != null)
+        {
+            panneauDefaite.SetActive(true);
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            Time.timeScale = 0f;
+            yield break;
+        }
 
         if (ui != null) yield return ui.FonduNoir(true, 0.6f, messageMort);
         yield return new WaitForSeconds(dureeEcranMort);

@@ -1,30 +1,25 @@
 
 using UnityEngine;
 
+// Trousse de soin : rend des vies a la joueuse quand elle passe dessus.
+// Marche avec SanteJoueuse (les coeurs, scene finale) ou VieJoueuse (scene d'Alben).
+// Si la joueuse a deja toutes ses vies, la trousse reste par terre pour plus tard.
 public class HealthPackCollectable : MonoBehaviour
 {
     [Header("Configuration du Health Pack")]
     [SerializeField] private int viesRendues = 1;
 
     private bool collecteEffectuee = false;
-    private bool joueurDetecte = false;
 
     private void OnTriggerEnter(Collider autre)
     {
         EssayerSoigner(autre);
     }
 
+    // Si la joueuse attend sur la trousse et se fait toucher, elle la ramasse a ce moment-la.
     private void OnTriggerStay(Collider autre)
     {
         EssayerSoigner(autre);
-    }
-
-    private void OnTriggerExit(Collider autre)
-    {
-        if (autre.GetComponentInParent<VieJoueuse>() != null)
-        {
-            joueurDetecte = false;
-        }
     }
 
     private void EssayerSoigner(Collider autre)
@@ -32,32 +27,29 @@ public class HealthPackCollectable : MonoBehaviour
         if (collecteEffectuee)
             return;
 
-        // Rechercher le système de vie sur la joueuse.
-        VieJoueuse vie =
-            autre.GetComponentInParent<VieJoueuse>();
+        bool soignee = false;
 
-        if (vie == null)
-            return;
-
-        if (!joueurDetecte)
+        // Systeme des coeurs (SanteJoueuse) en priorite.
+        SanteJoueuse sante = autre.GetComponentInParent<SanteJoueuse>();
+        if (sante != null)
         {
-            Debug.Log("Health Pack : joueuse détectée !");
-            joueurDetecte = true;
+            soignee = sante.RecupererVie(viesRendues);
+        }
+        else
+        {
+            VieJoueuse vie = autre.GetComponentInParent<VieJoueuse>();
+            if (vie == null)
+                return;
+            soignee = vie.RecupererVie(viesRendues);
         }
 
-        // Afficher la vie actuelle pour le diagnostic.
-        Debug.Log(
-            $"Health Pack : vie actuelle = {vie.ViesActuelles}"
-        );
-
-        // Essayer de récupérer des points de vie.
-        if (vie.RecupererVie(viesRendues))
+        if (soignee)
         {
             collecteEffectuee = true;
+            AudioManagerCaro.Instance?.JouerCollectable();
+            Debug.Log("Health Pack : soin reussi !");
 
-            Debug.Log("Health Pack : soin réussi !");
-
-            // Faire disparaître la trousse.
+            // Faire disparaitre la trousse.
             Destroy(gameObject);
         }
     }
