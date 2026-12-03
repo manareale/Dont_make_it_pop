@@ -9,6 +9,12 @@ public class ControleurJoueuse : MonoBehaviour
     [SerializeField] private float vitesseCourse = 5f;
     [SerializeField] private float vitesseRotation = 10f;
 
+
+    [Header("Boost de vitesse")]
+    private float multiplicateurBoost = 1f;
+   
+
+
     [Header("Valeurs envoyées au Blend Tree (= Thresholds)")]
     [SerializeField] private float valeurIdle = 0f;
     [SerializeField] private float valeurMarche = 0.5f;
@@ -143,16 +149,33 @@ public class ControleurJoueuse : MonoBehaviour
         else if (court)
         {
             vitesseAnimation = valeurCourse;
-            vitesseDeplacement = vitesseCourse;
+            vitesseDeplacement = vitesseCourse * multiplicateurBoost;
         }
         else
         {
             vitesseAnimation = valeurMarche;
-            vitesseDeplacement = vitesseMarche;
+            vitesseDeplacement = vitesseMarche * multiplicateurBoost;
         }
+
 
         if (animateur)
             animateur.SetFloat(ParametreVitesse, vitesseAnimation, 0.15f, Time.deltaTime);
+    }
+
+
+    public void ActiverBoost(float multiplicateur)
+    {
+        if (multiplicateur <= 1f)
+            return;
+
+        multiplicateurBoost = Mathf.Max(
+            multiplicateurBoost,
+            multiplicateur
+        );
+
+        Debug.Log(
+            $"Boost permanent activé ! Vitesse x{multiplicateurBoost}"
+        );
     }
 
     private void FixedUpdate()
