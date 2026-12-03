@@ -5,6 +5,8 @@ public class SpeedBoostCollectable : MonoBehaviour
 {
     [Header("Configuration du boost")]
     [SerializeField] private float multiplicateur = 1.6f;
+    [Tooltip("Duree du boost en secondes (0 = permanent).")]
+    [SerializeField, Min(0f)] private float dureeBoost = 8f;
 
     private bool collecteEffectuee = false;
 
@@ -27,9 +29,9 @@ public class SpeedBoostCollectable : MonoBehaviour
 
         collecteEffectuee = true;
 
-        joueur.ActiverBoost(multiplicateur);
+        joueur.ActiverBoost(multiplicateur, dureeBoost);
 
-        Debug.Log("Speed Boost permanent collecté !");
+        AudioManagerCaro.Instance?.JouerCollectable();
 
         Destroy(gameObject);
     }

@@ -12,6 +12,11 @@ public class ControleurJoueuse : MonoBehaviour
 
     [Header("Boost de vitesse")]
     private float multiplicateurBoost = 1f;
+    private float finBoost = -1f;   // Time.time ou le boost s'arrete (-1 = pas de limite)
+
+    // Pour l'interface ou d'autres scripts.
+    public bool BoostActif => multiplicateurBoost > 1f;
+    public float TempsBoostRestant => BoostActif && finBoost >= 0f ? Mathf.Max(0f, finBoost - Time.time) : 0f;
    
 
 
@@ -105,6 +110,14 @@ public class ControleurJoueuse : MonoBehaviour
 
     private void Update()
     {
+        // Fin du boost temporaire.
+        if (BoostActif && finBoost >= 0f && Time.time >= finBoost)
+        {
+            multiplicateurBoost = 1f;
+            finBoost = -1f;
+            Debug.Log("Boost de vitesse termine.");
+        }
+
         if (Bloquee)
         {
             direction = Vector3.zero;
@@ -163,19 +176,25 @@ public class ControleurJoueuse : MonoBehaviour
     }
 
 
-    public void ActiverBoost(float multiplicateur)
+    // Active un boost de vitesse pendant 'duree' secondes (0 = permanent).
+    // Ramasser un autre boost pendant qu'il est actif remet le compte a rebours au maximum.
+    public void ActiverBoost(float multiplicateur, float duree = 0f)
     {
         if (multiplicateur <= 1f)
             return;
 
-        multiplicateurBoost = Mathf.Max(
-            multiplicateurBoost,
-            multiplicateur
-        );
+        multiplicateurBoost = Mathf.Max(multiplicateurBoost, multiplicateur);
 
-        Debug.Log(
-            $"Boost permanent activé ! Vitesse x{multiplicateurBoost}"
-        );
+        if (duree > 0f)
+        {
+            finBoost = Mathf.Max(finBoost, Time.time + duree);
+            Debug.Log($"Boost activé ! Vitesse x{multiplicateurBoost} pendant {duree} s");
+        }
+        else
+        {
+            finBoost = -1f;
+            Debug.Log($"Boost permanent activé ! Vitesse x{multiplicateurBoost}");
+        }
     }
 
     private void FixedUpdate()

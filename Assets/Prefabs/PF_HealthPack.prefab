@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4022627768649896038}
   - component: {fileID: 6697430769243060652}
   - component: {fileID: 8829548440339306577}
+  - component: {fileID: 5435183531694313491}
   m_Layer: 0
   m_Name: PF_HealthPack
   m_TagString: Untagged
@@ -96,6 +97,21 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &5435183531694313491
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2852705102725144278}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6ff0e967e70a44089ab460c5c68c0b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationObjetPedagogique
+  vitesseRotation: 45
+  amplitudeFlottement: 0.15
+  vitesseFlottement: 2
 --- !u!1001 &7429282719844452381
 PrefabInstance:
   m_ObjectHideFlags: 0
