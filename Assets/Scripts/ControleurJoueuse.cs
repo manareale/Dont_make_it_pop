@@ -9,6 +9,17 @@ public class ControleurJoueuse : MonoBehaviour
     [SerializeField] private float vitesseCourse = 5f;
     [SerializeField] private float vitesseRotation = 10f;
 
+
+    [Header("Boost de vitesse")]
+    private float multiplicateurBoost = 1f;
+    private float finBoost = -1f;   // Time.time ou le boost s'arrete (-1 = pas de limite)
+
+    // Pour l'interface ou d'autres scripts.
+    public bool BoostActif => multiplicateurBoost > 1f;
+    public float TempsBoostRestant => BoostActif && finBoost >= 0f ? Mathf.Max(0f, finBoost - Time.time) : 0f;
+   
+
+
     [Header("Valeurs envoyées au Blend Tree (= Thresholds)")]
     [SerializeField] private float valeurIdle = 0f;
     [SerializeField] private float valeurMarche = 0.5f;
@@ -24,6 +35,14 @@ public class ControleurJoueuse : MonoBehaviour
     [Header("Troisième personne")]
     [SerializeField] private float distanceCamera = 4f;
     [SerializeField] private float hauteurCible = 1.5f;
+    [Tooltip("La caméra s'arrête devant les murs au lieu de passer à travers.")]
+    [SerializeField] private bool cameraEviteMurs = true;
+    [SerializeField] private float rayonCamera = 0.25f;
+
+    [Header("Bouton de vue")]
+    [Tooltip("Affiche un bouton à l'écran pour passer de la 1re à la 3e personne (la touche V marche aussi).")]
+    [SerializeField] private bool afficherBoutonVue = true;
+    [SerializeField] private KeyCode toucheVue = KeyCode.V;
 
     [Header("Première personne")]
     [SerializeField] private float hauteurYeux = 1.6f;
@@ -85,20 +104,38 @@ public class ControleurJoueuse : MonoBehaviour
         MasquerCorps(false);
     }
 
+    // Quand c'est vrai (ex. pendant un jumpscare) : la joueuse ne bouge plus
+    // et la caméra n'est plus contrôlée par ce script.
+    public bool Bloquee { get; set; }
+
     private void Update()
     {
-        // Souris
+        // Fin du boost temporaire.
+        if (BoostActif && finBoost >= 0f && Time.time >= finBoost)
+        {
+            multiplicateurBoost = 1f;
+            finBoost = -1f;
+            Debug.Log("Boost de vitesse termine.");
+        }
+
+        if (Bloquee)
+        {
+            direction = Vector3.zero;
+            vitesseDeplacement = 0f;
+            if (animateur) animateur.SetFloat(ParametreVitesse, valeurIdle, 0.1f, Time.deltaTime);
+            return;
+        }
+
+        // Souris (un clic sur un bouton de l'interface ne reprend pas la souris :
+        // sinon le curseur saute au centre et le bouton ne recevrait jamais le clic).
         if (Input.GetKeyDown(KeyCode.Escape))
             VerrouillerSouris(false);
-        else if (Input.GetMouseButtonDown(0) && Cursor.lockState != CursorLockMode.Locked)
+        else if (Input.GetMouseButtonDown(0) && Cursor.lockState != CursorLockMode.Locked && !SourisSurInterface())
             VerrouillerSouris(true);
 
         // Changer de vue
-        if (Input.GetKeyDown(KeyCode.V))
-        {
-            premierePersonne = !premierePersonne;
-            AppliquerVue();
-        }
+        if (Input.GetKeyDown(toucheVue))
+            ChangerVue();
 
         if (Cursor.lockState == CursorLockMode.Locked)
         {
@@ -125,16 +162,39 @@ public class ControleurJoueuse : MonoBehaviour
         else if (court)
         {
             vitesseAnimation = valeurCourse;
-            vitesseDeplacement = vitesseCourse;
+            vitesseDeplacement = vitesseCourse * multiplicateurBoost;
         }
         else
         {
             vitesseAnimation = valeurMarche;
-            vitesseDeplacement = vitesseMarche;
+            vitesseDeplacement = vitesseMarche * multiplicateurBoost;
         }
+
 
         if (animateur)
             animateur.SetFloat(ParametreVitesse, vitesseAnimation, 0.15f, Time.deltaTime);
+    }
+
+
+    // Active un boost de vitesse pendant 'duree' secondes (0 = permanent).
+    // Ramasser un autre boost pendant qu'il est actif remet le compte a rebours au maximum.
+    public void ActiverBoost(float multiplicateur, float duree = 0f)
+    {
+        if (multiplicateur <= 1f)
+            return;
+
+        multiplicateurBoost = Mathf.Max(multiplicateurBoost, multiplicateur);
+
+        if (duree > 0f)
+        {
+            finBoost = Mathf.Max(finBoost, Time.time + duree);
+            Debug.Log($"Boost activé ! Vitesse x{multiplicateurBoost} pendant {duree} s");
+        }
+        else
+        {
+            finBoost = -1f;
+            Debug.Log($"Boost permanent activé ! Vitesse x{multiplicateurBoost}");
+        }
     }
 
     private void FixedUpdate()
@@ -148,8 +208,11 @@ public class ControleurJoueuse : MonoBehaviour
         {
             Vector3 v = corps.linearVelocity;
             corps.linearVelocity = new Vector3(
-                direction.x * vitesseDeplacement, v.y, direction.z * vitesseDeplacement);
+                direction.x * vitesseDeplacement + repousse.x, v.y, direction.z * vitesseDeplacement + repousse.z);
         }
+
+        // La poussee (coup du clown) s'arrete progressivement.
+        repousse = Vector3.MoveTowards(repousse, Vector3.zero, 20f * Time.fixedDeltaTime);
 
         // Rotation
         if (premierePersonne)
@@ -164,7 +227,20 @@ public class ControleurJoueuse : MonoBehaviour
         }
     }
 
+    // Pousse la joueuse (ex. coup d'un ennemi). 'vitesse' en m/s, horizontale.
+    private Vector3 repousse;
+    public void Repousser(Vector3 vitesse)
+    {
+        repousse = new Vector3(vitesse.x, 0f, vitesse.z);
+    }
+
     private void LateUpdate()
+    {
+        if (Bloquee) return;
+        PlacerCamera();
+    }
+
+    private void PlacerCamera()
     {
         if (!cameraJoueur) return;
 
@@ -178,9 +254,68 @@ public class ControleurJoueuse : MonoBehaviour
         else
         {
             Vector3 pivot = transform.position + Vector3.up * hauteurCible;
-            cameraJoueur.transform.position = pivot - rot * Vector3.forward * distanceCamera;
+            Vector3 arriere = rot * Vector3.back;
+            float voulue = cameraEviteMurs ? DistanceLibre(pivot, arriere, distanceCamera) : distanceCamera;
+            // Se rapproche tout de suite d'un mur, s'en eloigne en douceur.
+            distanceActuelle = voulue < distanceActuelle
+                ? voulue
+                : Mathf.MoveTowards(distanceActuelle, voulue, 6f * Time.deltaTime);
+            cameraJoueur.transform.position = pivot + arriere * distanceActuelle;
             cameraJoueur.transform.rotation = rot;
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Changement de vue (touche V ou bouton à l'écran)
+
+    public bool PremierePersonne => premierePersonne;
+    public event System.Action<bool> VueChangee;   // true = première personne
+
+    public void ChangerVue() => DefinirVue(!premierePersonne);
+
+    public void DefinirVue(bool enPremierePersonne)
+    {
+        premierePersonne = enPremierePersonne;
+        distanceActuelle = distanceCamera; // se colle tout de suite au mur s'il y en a un
+        AppliquerVue();
+        // Placer la caméra tout de suite (utile en pause, quand ce script est désactivé).
+        if (!Bloquee) PlacerCamera();
+        VueChangee?.Invoke(premierePersonne);
+    }
+
+    // Reprend le contrôle de la souris (après un clic sur le bouton).
+    public void ReprendreSouris() => VerrouillerSouris(true);
+
+    private float distanceActuelle;
+    private readonly RaycastHit[] touchesCamera = new RaycastHit[16];
+
+    // Distance jusqu'au premier obstacle derrière la joueuse (en ignorant son propre corps et les triggers).
+    private float DistanceLibre(Vector3 pivot, Vector3 direction, float max)
+    {
+        int n = Physics.SphereCastNonAlloc(pivot, rayonCamera, direction, touchesCamera, max, ~0, QueryTriggerInteraction.Ignore);
+        float libre = max;
+        for (int i = 0; i < n; i++)
+        {
+            RaycastHit t = touchesCamera[i];
+            if (t.collider.transform.IsChildOf(transform)) continue;   // la joueuse elle-même
+            if (t.collider.attachedRigidbody && !t.collider.attachedRigidbody.isKinematic) continue; // objets qui bougent
+            if (t.distance <= 0f) continue;                             // déjà dedans au départ
+            libre = Mathf.Min(libre, t.distance);
+        }
+        return Mathf.Max(0.3f, libre - 0.1f);
+    }
+
+    private static bool SourisSurInterface()
+    {
+        var es = UnityEngine.EventSystems.EventSystem.current;
+        return es != null && es.IsPointerOverGameObject();
+    }
+
+    private void Start()
+    {
+        distanceActuelle = distanceCamera;
+        if (afficherBoutonVue && FindFirstObjectByType<BoutonChangerVue>() == null)
+            gameObject.AddComponent<BoutonChangerVue>();
     }
 
     private void AppliquerVue()
