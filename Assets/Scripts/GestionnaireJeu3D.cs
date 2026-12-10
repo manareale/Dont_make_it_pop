@@ -34,6 +34,26 @@ public class GestionnaireJeu3D : MonoBehaviour
     // Par défaut, un entier est initialisé à 0.
     public int BatteriesCollectees { get; private set; }
 
+    // Nombre de batteries a collecter (lu par l'interface des objectifs).
+    public int Objectif => objectifBatteries;
+
+    // Vrai une fois que toutes les batteries ont ete collectees.
+    public bool ObjectifTermine { get; private set; }
+
+    // Evenements utilises par l'interface (InterfaceObjectifs) :
+    // - BatteriesChangees(collectees, objectif) a chaque batterie ramassee
+    // - ObjectifAtteint quand la derniere batterie ouvre la porte
+    public event System.Action<int, int> BatteriesChangees;
+    public event System.Action ObjectifAtteint;
+
+    // Ajoute automatiquement l'interface des objectifs
+    // (compteur "0/3" + message "La porte est ouverte").
+    private void Awake()
+    {
+        if (GetComponent<InterfaceObjectifs>() == null)
+            gameObject.AddComponent<InterfaceObjectifs>();
+    }
+
     // Méthode publique permettant de configurer
     // le gestionnaire pendant l'exécution du jeu.
     //
@@ -91,6 +111,16 @@ public class GestionnaireJeu3D : MonoBehaviour
             // Cette méthode déclenche l'ouverture
             // de la porte de sortie.
             porte.Ouvrir();
+        }
+
+        // Prevenir l'interface du nouveau compteur.
+        BatteriesChangees?.Invoke(BatteriesCollectees, objectifBatteries);
+
+        // Prevenir une seule fois que l'objectif est atteint.
+        if (!ObjectifTermine && BatteriesCollectees >= objectifBatteries)
+        {
+            ObjectifTermine = true;
+            ObjectifAtteint?.Invoke();
         }
     }
 }
